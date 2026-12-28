@@ -1,6 +1,6 @@
 #include "Game.h"
 #include <iostream>
-#include <limits>
+#include <sstream>
 #include <string>
 
 using namespace tictactoe;
@@ -22,15 +22,18 @@ static bool playGame(Game& game) {
         printBoard(game.getBoardSnapshot());
         std::cout << "Player " << playerToString(game.getCurrentPlayer()) << ", enter move (row col): ";
 
+        // stop on ctrl+d, otherwise endless loop
+        std::string line;
+        if (!std::getline(std::cin, line)) {
+            std::cout << "\nInput closed. Exiting.\n";
+            return false;
+        }
+
+        // one move per line, anything extra is invalid
+        std::istringstream input(line);
         int row = 0, col = 0;
-        if (!(std::cin >> row >> col)) {
-            // stop on ctrl+d, otherwise endless loop
-            if (std::cin.eof() || std::cin.bad()) {
-                std::cout << "\nInput closed. Exiting.\n";
-                return false;
-            }
-            std::cin.clear();
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::string extra;
+        if (!(input >> row >> col) || (input >> extra)) {
             std::cout << "Invalid input. Please enter two numbers (1-3).\n";
             continue;
         }
@@ -48,11 +51,17 @@ static bool playGame(Game& game) {
 }
 
 static bool askNewGame() {
-    std::string answer;
+    std::string line;
     while (true) {
         std::cout << "\nNew game or quit? (n/q): ";
-        if (!(std::cin >> answer)) {
+        if (!std::getline(std::cin, line)) {
             return false;
+        }
+        std::string answer, extra;
+        std::istringstream input(line);
+        input >> answer >> extra;
+        if (!extra.empty()) {
+            answer.clear();
         }
         if (answer == "n" || answer == "N") {
             return true;
