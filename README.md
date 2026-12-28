@@ -76,7 +76,9 @@ With Visual Studio add `-C Release`.
 
 The tests cover wins, draws, invalid moves, and a few threading cases, like 8 threads going for the same cell where only one can get it. No test framework, just a small `CHECK` macro, because `assert` does nothing in release builds.
 
-GitHub Actions runs them on Linux and Windows on every push.
+## CI
+
+GitHub Actions builds the core and the terminal version and runs the tests on Linux, Windows and macOS on every push. The GUI is not built there. The config is in `.github/workflows/ci.yml`.
 
 ## Possibilities
 
